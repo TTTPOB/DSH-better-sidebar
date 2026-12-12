@@ -512,7 +512,7 @@ export function NativeTabBody(props: NativeBodyInjected & NativeBodyFrameworkPro
   const view = records.ensure({
     sessionId: seatSessionId,
     id: nativeTab.id,
-    kind: nativeTab.kind,
+    kind: descriptorId === 'sidechat' ? descriptorId : nativeTab.kind,
     title: nativeTab.title,
     params,
     scope,

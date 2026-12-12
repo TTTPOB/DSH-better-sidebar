@@ -12,6 +12,8 @@ Every sidebar route requests WebServer authentication. The handler checks the su
 
 React 19, UI primitives and slots come from the Host module table. Tests execute the npm browser factories, including their lazy chunks, because the package roots supply empty Host plugins. Shared thread rendering helpers stay in the browser-safe view module. Session Store folds the log on the Host. The child keeps the original workspace in its header and stamps the current directory and execution host in a workspace-root change. Native app operations use the desktopFiles namespace; attachment reads send the full reference to the session namespace.
 
+The public `sidechat` descriptor keeps its stored thread identifiers, preferences and callbacks, but its native page uses `better-sidechat`. The official `sidechat` kind opens a forked Session resource, not a page. While its guide card exists, the shipped guide owns the start page so its keyed entry can fork the selected Session. The catalog subscription restores the enhanced grid after removal. Disabling only the enhanced thread must not remove the official card. The `/side` command remains exclusively with the Host.
+
 ## Alternatives considered
 
 **Verify twice inside the plugin.** This requires private asynchronous methods absent from the published Connection service and repeats issuer and socket lifetime management.

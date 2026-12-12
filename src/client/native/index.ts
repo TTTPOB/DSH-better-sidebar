@@ -35,7 +35,7 @@ import type { SidebarStore } from '../state.ts'
 import { webTerminals } from '../terminal-client.ts'
 import type { NativeGuideCatalog } from './guide-catalog.ts'
 import { NativeGuide } from './guide.tsx'
-import { EDITOR_KIND, FILES_KIND, nativeId } from './guide-ids.ts'
+import { EDITOR_KIND, FILES_KIND, nativeId, nativeKind } from './guide-ids.ts'
 import { mountedSessionId } from './surface.ts'
 import {
   NativeTabBody,
@@ -338,7 +338,8 @@ export function registerNativeSurface(deps: NativeSurfaceDeps): () => void {
     let disposeGuide: (() => void) | undefined
     const syncGuide = (): void => {
       if (guideCatalog === undefined) return
-      if (store.getPrefs().guideTakeover === false) {
+      // The official card forks a Session through its keyed guide renderer, not openTab.
+      if (store.getPrefs().guideTakeover === false || guideCatalog.getSnapshot().some(entry => entry.kind === 'sidechat')) {
         if (disposeGuide !== undefined) {
           disposeSafely(disposeGuide, 'the start-page guide takeover')
           disposeGuide = undefined
@@ -473,7 +474,7 @@ export function registerNativeSurface(deps: NativeSurfaceDeps): () => void {
       const icon = descriptor.icon
       const disposeType = tabs.register({
         id,
-        kind: descriptor.id,
+        kind: nativeKind(descriptor.id),
         // 0.1.7: the host keeps a visited body MOUNTED through hiding,
         // tab selection and Session switches, so the plugin's own React state
         // (records, tree expansion, scroll, unsaved drafts) survives without
@@ -638,6 +639,7 @@ export function registerNativeSurface(deps: NativeSurfaceDeps): () => void {
     }
 
     const disposeSubscriptions = [service.subscribe(sync), store.subscribe(sync)]
+    if (guideCatalog !== undefined) disposeSubscriptions.push(guideCatalog.subscribe(syncGuide))
     sync()
     return () => {
       for (const registration of live.values()) {

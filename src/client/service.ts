@@ -31,6 +31,7 @@ import { hostRouteUrl as resolveHostRoute } from './host-route-url.ts'
 import { builtinFileIcon, builtinFolderIcon } from './file-icons.tsx'
 import type { SessionScope } from './api.ts'
 import type { SidebarPrefs } from '../prefs-shared.ts'
+import { nativeKind } from './native/guide-ids.ts'
 import { bindSidechatSurfaces, type SidechatSurfaceAdapter } from './sidechat-surface.ts'
 import { armLineEnd } from './line-target.ts'
 export type { SidechatSurface, SidechatSurfaceAdapter } from './sidechat-surface.ts'
@@ -1423,7 +1424,7 @@ export function createBetterSidebarService(store: SidebarStore): BetterSidebarSe
         // the editor, so the registered component never mounted).
         surface.openTab({
           sessionId: targetSessionId,
-          kind: seed.type,
+          kind: nativeKind(seed.type),
           params: {
             title,
             ...(seed.path === undefined ? {} : { path: seed.path }),

@@ -51,6 +51,8 @@
 
 ---
 
+增强侧聊的公开描述符仍是 `sidechat`，`ctx.betterSidebar.openTab({ type: 'sidechat' })` 打开增强线程；原生页面 kind 为 `better-sidechat`。官方侧聊独占原生 `sidechat` 和 `/side`。官方卡片存在时，增强侧栏让出开始页，由宿主卡片创建分叉会话；移除官方侧聊后，按原偏好恢复增强开始页。
+
 ## 1. 总览：你能扩展什么
 
 better-sidebar 从 v0.4.0 起把自己改造成一个**注册表服务**：

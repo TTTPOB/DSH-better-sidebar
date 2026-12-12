@@ -294,6 +294,56 @@ describe('NativeGuide', () => {
 })
 
 describe('registerNativeSurface start-page takeover', () => {
+  it.each([true, false])('leaves the official fork card to the shipped guide (official first: %s)', officialFirst => {
+    const store = createSidebarStore()
+    store.setSession('s1')
+    const service = createBetterSidebarService(store)
+    service.registerTab({ id: 'sidechat', title: 'Threads', component: () => null })
+    const kinds = new Map<string, string>()
+    const listeners = new Set<() => void>()
+    const publish = () => { for (const listener of listeners) listener() }
+    const registry = {
+      register({ id, kind }: { id: string; kind: string }) {
+        if (kinds.has(kind)) throw new Error('duplicate kind: ' + kind)
+        kinds.set(kind, id)
+        publish()
+        return () => { kinds.delete(kind); publish() }
+      },
+      subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
+      guide: () => [...kinds].map(([kind, providerId]) => ({ ...entry(kind, kind), providerId, id: 'new' })),
+    }
+    let takeovers = 0
+    const ctx = {
+      inject: (_deps: string[], callback: (scope: { get: () => typeof registry }) => () => void) => ({ dispose: callback({ get: () => registry }) }),
+      slots: {
+        inject: (_name: string, callback: () => () => void) => callback(),
+        register: ({ name }: { name: string }) => {
+          if (name === 'sidebar.right.tab.guide') takeovers++
+          return () => { if (name === 'sidebar.right.tab.guide') takeovers-- }
+        },
+      },
+    }
+    const official = () => registry.register({ id: 'official', kind: 'sidechat' })
+    const remove = officialFirst ? official() : undefined
+    const { catalog, dispose } = createNativeGuideCatalog(ctx as never)
+    const release = registerNativeSurface({ ctx: ctx as never, store, service, guideCatalog: catalog, records: createNativeTabRecords() })
+    expect(takeovers).toBe(officialFirst ? 0 : 1)
+    const unregister = remove ?? official()
+    expect([...kinds.values()]).toContain('dsh-better-sidebar:sidechat')
+    expect(kinds.get('sidechat')).toBe('official')
+    expect(takeovers).toBe(0)
+    store.setPrefs({ ...store.getPrefs(), tabsEnabled: { sidechat: false } })
+    expect([...kinds.values()]).not.toContain('dsh-better-sidebar:sidechat')
+    expect(kinds.get('sidechat')).toBe('official')
+    expect(takeovers).toBe(0)
+    unregister()
+    expect(takeovers).toBe(1)
+    release()
+    dispose()
+    expect(takeovers).toBe(0)
+    expect(listeners.size).toBe(0)
+  })
+
   it('registers one chain guide and releases it with the seat', () => {
     const store = createSidebarStore()
     store.setSession('s1')

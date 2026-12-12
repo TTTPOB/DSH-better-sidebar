@@ -18,6 +18,11 @@ export function nativeId(descriptorId: string): string {
   return NATIVE_ID_PREFIX + descriptorId
 }
 
+/** Keep the public thread descriptor separate from the Host's forked Session viewer. */
+export function nativeKind(descriptorId: string): string {
+  return descriptorId === 'sidechat' ? 'better-sidechat' : descriptorId
+}
+
 /** Stable identity of one host guide card: provider implementation + entry id. */
 export function guideKeyOf(providerId: string, entryId: string): string {
   return providerId + '::' + entryId
@@ -32,7 +37,7 @@ export function guideIdentityOfDescriptor(descriptorId: string): {
   if (descriptorId === EDITOR_KIND) {
     return { providerId: nativeId(FILES_KIND), entryId: FILES_KIND, kind: FILES_KIND }
   }
-  return { providerId: nativeId(descriptorId), entryId: descriptorId, kind: descriptorId }
+  return { providerId: nativeId(descriptorId), entryId: descriptorId, kind: nativeKind(descriptorId) }
 }
 
 /**
