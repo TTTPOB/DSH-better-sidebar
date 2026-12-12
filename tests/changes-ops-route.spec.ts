@@ -1,5 +1,7 @@
 import { Context as CordisContext } from '@deepseek-ai/cordis'
-import { SessionStore } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+import type { SessionId } from '@deepseek-ai/dsh-session'
+import { sessionData } from './session-fixture.ts'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { describe, expect, it } from 'vitest'
 import { createChangesOpsApi } from '../src/changes-ops.ts'
@@ -9,7 +11,9 @@ describe('changes.ops waiting form', () => {
   it('parks an empty window and answers a real seq-0 event promptly', async () => {
     const runtime = new CordisContext()
     const fiber = await runtime.plugin(SessionStore)
-    const session = runtime.sessions.create()
+    const session = runtime.sessions.prepare(sessionData('changes-ops' as SessionId), { mode: 'create' })
+    const detach = runtime.sessions.enter(session)
+    runtime.sessions.announce(session)
     const changesOps = createChangesOpsApi(runtime as Context)
     try {
       const baseline = await changesOps({ sessionId: session.id })
@@ -37,6 +41,7 @@ describe('changes.ops waiting form', () => {
       expect(answer.lastSeq).toBe(0)
       expect(await changesOps({ sessionId: session.id, afterSeq: 0 })).toEqual({ events: [], lastSeq: 0 })
     } finally {
+      detach()
       await fiber.dispose()
     }
   })
@@ -54,7 +59,9 @@ describe('changes.ops waiting form', () => {
   it('ends the empty-window wait when the client disconnects', async () => {
     const runtime = new CordisContext()
     const fiber = await runtime.plugin(SessionStore)
-    const session = runtime.sessions.create()
+    const session = runtime.sessions.prepare(sessionData('changes-ops' as SessionId), { mode: 'create' })
+    const detach = runtime.sessions.enter(session)
+    runtime.sessions.announce(session)
     const changesOps = createChangesOpsApi(runtime as Context)
     const controller = new AbortController()
     try {
@@ -62,6 +69,7 @@ describe('changes.ops waiting form', () => {
       controller.abort()
       expect(await waiting).toEqual({ events: [], lastSeq: -1 })
     } finally {
+      detach()
       await fiber.dispose()
     }
   })

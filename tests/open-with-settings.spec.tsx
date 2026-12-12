@@ -8,7 +8,7 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { OpenWithSettings } from '../src/client/open-with-settings.tsx'
 
 import { setupReactAct } from './test-utils.ts'

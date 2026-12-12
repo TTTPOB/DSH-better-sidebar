@@ -26,7 +26,6 @@ import type { SidebarWebRoute } from '../src/context-types.ts'
 import { removeTree } from './temp-tree.ts'
 
 interface FakeContext {
-  connection: { admitAsync: () => Promise<{ peer: object }> }
   webServer: {
     register: (route: SidebarWebRoute) => () => void
     registerUpgrade: () => () => void
@@ -56,7 +55,6 @@ function workspaceWith(name: string, contents: Buffer | string): string {
 function mountApi(workspace: string): SidebarWebRoute {
   const routes: SidebarWebRoute[] = []
   const ctx: FakeContext = {
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: { register: (route) => { routes.push(route); return () => {} }, registerUpgrade: () => () => {} },
     sessions: { get: () => ({ header: { cwd: workspace } }) },
     tools: { register: () => () => {} },
@@ -96,7 +94,7 @@ async function readPage(
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return { ...JSON.parse(out.body) as { ok: boolean; value?: PageValue; error?: { code?: string } }, status: out.status }
 }
 
@@ -187,7 +185,7 @@ describe('fs.readPage', () => {
       writeHead: (status: number) => { out.status = status },
       end: (chunk: unknown) => { out.body += String(chunk ?? '') },
     } as never
-    await route.handler(req, res)
+    await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
     const parsed = JSON.parse(out.body) as { ok: boolean; value?: PageValue }
     expect(parsed.value).toMatchObject({ text: 'abc\n', offset: 0 })
   })

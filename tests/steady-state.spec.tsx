@@ -25,7 +25,7 @@ import { join, relative, sep } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { setupReactAct } from './test-utils.ts'
 
 setupReactAct()

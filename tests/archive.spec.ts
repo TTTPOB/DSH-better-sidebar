@@ -177,7 +177,6 @@ function responseRecorder(): { res: SidebarHttpResponse; wire: Wire } {
 function mountHost(): { api: SidebarWebRoute; download: SidebarWebRoute } {
   const routes: SidebarWebRoute[] = []
   const ctx = {
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: {
       register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
       registerUpgrade: (route: SidebarWebUpgradeRoute) => { void route; return () => {} },
@@ -207,7 +206,7 @@ async function post(api: SidebarWebRoute, method: string, payload: unknown): Pro
     [Symbol.asyncIterator]: async function* () { yield body },
   } as never
   const { res, wire } = responseRecorder()
-  await api.handler(req, res)
+  await api.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return wire
 }
 
@@ -215,7 +214,7 @@ async function post(api: SidebarWebRoute, method: string, payload: unknown): Pro
 async function request(route: SidebarWebRoute, method: string, url: string): Promise<Wire> {
   const req = { method, url, headers: { host: '127.0.0.1:3080' } } as never
   const { res, wire } = responseRecorder()
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return wire
 }
 
@@ -848,7 +847,7 @@ describe('archive.build / archive.status through the mounted host', () => {
     const ws = workspace('http')
     writeFileSync(join(ws, '数据.txt'), 'x\n')
     const { createServer } = await import('node:http')
-    const server = createServer((req, res) => { void route.handler(req as never, res as never) })
+    const server = createServer((req, res) => { void route.handler(req as never, res as never, { principal: { kind: 'owner' }, signal: new AbortController().signal }) })
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
     try {
       const address = server.address()

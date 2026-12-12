@@ -7,7 +7,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { createNativeTabRecords, NativeTabBody, NativeTabTitle } from '../src/client/native/tab-adapter.tsx'
 import { ContextDiagnosticsButton } from '../src/client/context-diagnostics-ui.tsx'
 import type { ContextDiagnosticTarget, ContextDiagnostics, ContextDiagnosticsSnapshot } from '../src/client/context-diagnostics.ts'

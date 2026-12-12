@@ -2,6 +2,10 @@
 
 > 本文档收录 dsh-better-sidebar 的完整发布历史（最新版摘要见 [README](README_ZH.md)；同步发布于 [GitHub Releases](https://github.com/omdsh-dev/DSH-better-sidebar/releases)）。
 
+### v0.32.1-fork2
+
+适配 DSH 0.3.0-rc.1 与 React 19。侧栏使用宿主统一验证的 Peer，移动触控设备默认保持原生界面。侧聊继承工作区与执行主机；Session Store 仅从宿主端加载。
+
 ### v0.32.1-fork1
 
 - 基于上游 v0.32.1（DSH 0.2.2-rc.2+ 适配，含 0.2.2 线任务页 `reading 'map'` 崩溃修复）。

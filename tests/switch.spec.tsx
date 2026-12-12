@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { Switch } from '../src/client/Switch.tsx'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 

@@ -41,7 +41,7 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import { projectSidechatContent, type SidechatImageOccurrence } from '../sidechat-images.ts'
 import type { SidebarHistoryEntry } from '../context-types.ts'
-import { isContextInjectionMessage, SIDE_BOUNDARY_PROMPT, threadOwnLogEvents } from '../sidechat-core.ts'
+import { isContextInjectionMessage, SIDE_BOUNDARY_PROMPT, threadOwnLogEvents } from '../sidechat-view.ts'
 
 /** {@link Omit} that distributes over a union, so a discriminated props union
  *  keeps its `kind` discriminant (the host's card models use the same trick). */
@@ -215,12 +215,16 @@ export type SidechatTranscriptRow =
 
 /**
  * One image content block the transcript must show. The bytes are NOT part of
- * the log — only the id is — so the read goes through the host Remote with the
+ * the log. The Host verifies the complete reference and reads the bytes with the
  * THREAD's own session id (see `SidechatAttachments`); a `uiConversation`
  * image URL is never the source.
  */
 export interface SidechatImageAttachment {
-  /** Opaque host id — the only key a byte read may use. */
+  /** Storage-verified image reference. */
+  bytes: number
+  width: number
+  height: number
+  originalDimensions?: { width: number; height: number }
   attachmentId: string
   /** The image's media type (becomes the Blob's `type`). */
   mediaType: string
@@ -404,17 +408,11 @@ function attachmentOf(block: unknown): SidechatAttachment | undefined {
   if (attachment === null || typeof attachment !== 'object') return undefined
   const ref = attachment as Record<string, unknown>
   if (type === 'image') {
-    const { attachmentId, mediaType, name } = ref
+    const { attachmentId, mediaType, bytes, width, height } = ref
     if (typeof attachmentId !== 'string' || attachmentId === '') return undefined
     if (typeof mediaType !== 'string' || mediaType === '') return undefined
-    return {
-      kind: 'image',
-      image: {
-        attachmentId,
-        mediaType,
-        ...(typeof name === 'string' && name !== '' ? { name } : {}),
-      },
-    }
+    if (typeof bytes !== 'number' || typeof width !== 'number' || typeof height !== 'number') return undefined
+    return { kind: 'image', image: attachment as SidechatImageAttachment }
   }
   if (type !== 'file') return undefined
   const { name, bytes } = ref

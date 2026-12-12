@@ -6,7 +6,7 @@
  * transcript kept only `text` blocks, so those turns claimed to be text-only.
  *
  * BYTES COME FROM THE HOST REMOTE, ADDRESSED TO THE THREAD:
- *   `ctx.get('remote').session.attachment({ sessionId, attachmentId })`
+ *   `ctx.get('remote').session.attachment({ sessionId, attachment })`
  * with `sessionId` = the thread whose own log references the attachment. The
  * host's `uiConversation.imageUrl` path is deliberately NOT used: it resolves
  * through `sessions.binding()`, which exists only for scopes the client
@@ -64,7 +64,7 @@ const entries = new Map<string, AttachmentImageEntry>()
  *  context type does not carry it). */
 interface RemoteAttachmentFace {
   session?: {
-    attachment?: (request: { sessionId: string; attachmentId: string }) => Promise<unknown>
+    attachment?: (request: { sessionId: string; attachment: SidechatImageAttachment }) => Promise<unknown>
   }
 }
 
@@ -97,8 +97,7 @@ function blobOf(base64: string, mediaType: string): Blob {
 function loadAttachment(
   ctx: Context,
   sessionId: string,
-  attachmentId: string,
-  mediaType: string,
+  attachment: SidechatImageAttachment,
   key: string,
   entry: AttachmentImageEntry,
 ): void {
@@ -118,7 +117,7 @@ function loadAttachment(
   }
   void (async (): Promise<void> => {
     try {
-      const answer = await read({ sessionId, attachmentId }) as
+      const answer = await read({ sessionId, attachment }) as
         | { ok?: unknown; value?: { data?: unknown } }
         | undefined
       const data = answer?.ok === true ? answer.value?.data : undefined
@@ -126,7 +125,7 @@ function loadAttachment(
         settle(FAILED)
         return
       }
-      settle({ status: 'ready', url: URL.createObjectURL(blobOf(data, mediaType)) })
+      settle({ status: 'ready', url: URL.createObjectURL(blobOf(data, attachment.mediaType)) })
     } catch {
       // A carrier rejection is the same reader-visible fact as a declined read.
       settle(FAILED)
@@ -148,13 +147,12 @@ export function useAttachmentImage(
   image: SidechatImageAttachment,
 ): AttachmentImageState {
   const key = entryKey(sessionId, image.attachmentId)
-  const { attachmentId, mediaType } = image
   const subscribe = useCallback((listener: () => void) => {
     let entry = entries.get(key)
     if (entry === undefined) {
       entry = { state: LOADING, users: 0, listeners: new Set() }
       entries.set(key, entry)
-      loadAttachment(ctx, sessionId, attachmentId, mediaType, key, entry)
+      loadAttachment(ctx, sessionId, image, key, entry)
     }
     const acquired = entry
     acquired.users += 1
@@ -166,7 +164,7 @@ export function useAttachmentImage(
       if (entries.get(key) === acquired) entries.delete(key)
       if (acquired.state.status === 'ready') URL.revokeObjectURL(acquired.state.url)
     }
-  }, [key, ctx, sessionId, attachmentId, mediaType])
+  }, [key, ctx, sessionId, image])
   const getSnapshot = useCallback((): AttachmentImageState => entries.get(key)?.state ?? LOADING, [key])
   return useSyncExternalStore(subscribe, getSnapshot)
 }

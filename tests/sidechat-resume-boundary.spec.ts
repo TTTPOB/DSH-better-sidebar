@@ -1,6 +1,8 @@
 /** Real Session restore semantics, synthetic in-memory events only. No host/browser/provider. */
 import { describe, expect, it } from 'vitest'
-import { Session, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session-store'
+import { createSession } from './session-fixture.ts'
+import { SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import type { SessionId, SessionSeedEventState } from '@deepseek-ai/dsh-session'
 import type { SidebarHistoryEntry } from '../src/context-types.ts'
 import { threadOwnLogEvents, threadHasCompletedTurn, threadTrailingPending, type SidechatLogEvent } from '../src/sidechat-core.ts'
@@ -23,19 +25,19 @@ function turn(session: Session, number: number, label: string, content = childCo
   session.append('turn/end', { turn: number, reason: { kind: 'completed' } })
 }
 function fork(parent: Session, id: string): Session {
-  return Session.create(id as SessionId, parent.snapshotEvents(), {
+  return createSession(id as SessionId, parent.snapshotEvents(), {
     version: SESSION_FORMAT_VERSION, id: id as SessionId, createdAt: 1, isSeeded: true,
   }, SessionLogOffset(parent.snapshotEvents().length))
 }
 function seed(): Session {
-  const parent = Session.create('session-synthetic-parent' as SessionId)
+  const parent = createSession('session-synthetic-parent' as SessionId)
   turn(parent, 1, 'synthetic inherited parent', [{ type: 'text', text: 'Inherited parent output must stay excluded.' }])
   const child = fork(parent, 'session-synthetic-child')
   turn(child, 2, 'synthetic child turn')
   return child
 }
 function restore(session: Session, mode: SessionSeedEventState): Session {
-  return Session.fromRestore(session.id,
+  return createSession(session.id,
     mode === 'detached' ? structuredClone(session.snapshotEvents()) : session.snapshotEvents(),
     mode === 'detached' ? structuredClone(session.header) : session.header, session.inheritedEventCount, mode)
 }

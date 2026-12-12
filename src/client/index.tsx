@@ -46,14 +46,9 @@ import { isMobileSidebarDisabled } from './mobile-policy.ts'
  *  recovery lifecycle the side chat's disconnect banner reads — Cordis guards
  *  service access without inject.
  *
- *  `remote` / `remote.session` (0.1.7) are the Host Remote namespace the
- *  "open in app" adapter calls (`canOpenWorkspacePath` /
- *  `workspacePathApplications` / `openWorkspacePath`). BOTH entries are
- *  required: Cordis validates the nested property access
- *  (`ctx.get('remote').session`) against the inject list, and a missing
- *  entry throws `cannot get property "remote.session" without inject` —
- *  which, thrown from a render path, blanks the whole sidebar panel. */
-export const inject = ['slots', 'sessions', 'locale', 'modules', 'connection', 'remote', 'remote.session']
+ *  Cordis checks both nested services: session reads side-thread attachments;
+ *  desktopFiles resolves native file handlers and launches applications. */
+export const inject = ['slots', 'sessions', 'locale', 'modules', 'connection', 'remote', 'remote.session', 'remote.desktopFiles']
 
 /**
  * Error boundary over the sidebar tree (root scope): a render error in the

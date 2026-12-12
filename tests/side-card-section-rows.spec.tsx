@@ -13,7 +13,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 
 // The act() environment flag (React 18.2 reads it before flushing effects).

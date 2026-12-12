@@ -18,7 +18,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { EditorState } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 import './browser-globals.ts'

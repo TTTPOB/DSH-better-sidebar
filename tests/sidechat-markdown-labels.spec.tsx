@@ -46,8 +46,8 @@ vi.mock('../src/client/markdown-images.ts', async (importOriginal) => {
   }
 })
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-client-ui-primitives')>()
+vi.mock('@deepseek-ai/dsh-client-ui-primitives', async () => {
+  const actual = (await import('./client-factory.ts')).clientFactory('@deepseek-ai/dsh-client-ui-primitives') as typeof import('@deepseek-ai/dsh-client-ui-primitives')
   const react = await import('react')
   type Props = ComponentProps<typeof actual.MarkdownText>
   // Same memo boundary as the host's own export: a call here is a memo MISS.

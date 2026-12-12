@@ -12,7 +12,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement, createRef, type RefObject } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 import { FloatingWindow } from '../src/client/FloatingWindow.tsx'
 import {
@@ -69,7 +69,7 @@ afterEach(() => {
 /** Render one window (plus an optional anchor) and return its controls. */
 function renderWindow(props: {
   anchor?: HTMLElement | null
-  bodyRef?: RefObject<HTMLDivElement>
+  bodyRef?: RefObject<HTMLDivElement | null>
   footer?: boolean
   actions?: boolean
   initialSize?: { width: number; height: number }

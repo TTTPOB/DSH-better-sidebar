@@ -1,7 +1,7 @@
 /** Paste and picker share image drafts; delayed sends preserve newer owners and edits, and saved previews release their URLs. */
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { createElement } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { SideChatView } from '../src/client/SideChatView.tsx'

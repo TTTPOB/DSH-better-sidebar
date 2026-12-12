@@ -18,7 +18,7 @@
  * implementer's new keys must satisfy.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 
 const SESSION_CWD = '/p'

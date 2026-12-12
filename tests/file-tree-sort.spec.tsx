@@ -13,7 +13,7 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { compareEntries, type SidebarFsEntry } from '../src/fs-tree.ts'
 import { FileTree } from '../src/client/FileTree.tsx'
 import { TreePanel } from '../src/client/TreePanel.tsx'

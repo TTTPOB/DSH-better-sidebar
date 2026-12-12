@@ -25,7 +25,7 @@ import type { ImageAttachmentRef, StoredImageAttachment } from '@deepseek-ai/dsh
 import { parseSidechatPrompt, sidechatAdmissionError, sidechatAttachments, sidechatImageLimits } from './sidechat-image-admission.ts'
 import { randomUUID } from 'node:crypto'
 import { createUserMessage, ReasoningEffortId, type ContentBlock, type UserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm/brand'
+import type { MessageId } from '@deepseek-ai/dsh-llm'
 import {
   installModelSelection,
   type Agent,
@@ -727,11 +727,12 @@ export function buildSidechatApi(
       // (packages/workspace/workspace/src/entity.ts), so `meta.cwd` comes from
       // the parent HEADER. The live cwd — where the reader `cd`-ed to — is
       // still what the child's tools must run in, and it reaches the child
-      // through the seeded `working-directory/change` stamp below.
+      // through the seeded `workspace-root/change` stamp below.
       const headerCwd = parentSession.header.cwd
       const liveCwd = workingDirectory?.get(parentSession)
       const attachCwd = headerCwd ?? liveCwd
       const stampCwd = liveCwd ?? headerCwd
+      const host = workingDirectory?.host?.(parentSession)
       // The parent's CURRENT model route. agent.options freezes the
       // creation-time deployment default — a composer model switch rides
       // `model/selection` events + the session-local selection and never
@@ -764,20 +765,18 @@ export function buildSidechatApi(
         mode: 'continuable',
         provider: 'sidechat',
         label,
-        ...(routeProvider === undefined ? {} : { agentProvider: routeProvider }),
-        ...(routeModel === undefined ? {} : { agentModel: routeModel }),
       })
       // A truncated inheritance can end before the parent's last directory
       // change. Header cwd alone cannot win: the host projection replays seed
-      // working-directory/change events over it. Stamp the committed directory
+      // workspace-root/change events over it. Stamp the committed directory
       // (the parent's LIVE cwd) at the seed boundary, using the host-owned event
       // rather than refolding its history or asking set() to enqueue a
       // synthetic user notice.
       const directorySeed: SeedEvent[] = workingDirectory === undefined ? [] : [{
-        type: 'working-directory/change',
+        type: 'workspace-root/change',
         seq: inheritance.seed.length,
         time: Date.now(),
-        data: { cwd: stampCwd },
+        data: { cwd: stampCwd, ...(host === undefined ? {} : { host }) },
       }]
       const descriptorEvent: SeedEvent = {
         type: 'subagent/descriptor',

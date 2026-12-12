@@ -18,7 +18,7 @@
  *   vertical space from the ordinary case.
  */
 // @vitest-environment jsdom
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { api, type GitStatusResult, type SessionScope } from '../src/client/api.ts'
 import { GitLens } from '../src/client/changes/GitLens.tsx'

@@ -27,7 +27,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement, useEffect, type ReactNode } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import type { GitStatusResult, SessionScope } from '../src/client/api.ts'
 
 const { gitStatus } = vi.hoisted(() => ({ gitStatus: vi.fn() }))

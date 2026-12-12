@@ -18,7 +18,7 @@
  */
 import { vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct, type RenderedRoot } from '../test-utils.ts'
 import { SideChatView } from '../../src/client/SideChatView.tsx'
 import { attachLocale } from '../../src/client/locales.ts'

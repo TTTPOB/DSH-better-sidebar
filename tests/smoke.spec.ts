@@ -54,7 +54,6 @@ const canCreateSymlink = (() => {
 })()
 
 interface FakeContext {
-  connection: { admitAsync: () => Promise<{ peer: object }>; accessExpiresAt: () => undefined }
   webServer: {
     register: (route: SidebarWebRoute) => () => void
     registerUpgrade: (route: SidebarWebUpgradeRoute) => () => void
@@ -109,7 +108,6 @@ describe('host plugin smoke', () => {
     const upgrades: SidebarWebUpgradeRoute[] = []
     const effects: Array<() => void | (() => void)> = []
     const ctx: FakeContext = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: (route) => { routes.push(route); return () => {} },
         registerUpgrade: (route) => { upgrades.push(route); return () => {} },
@@ -162,7 +160,6 @@ describe('host plugin smoke', () => {
     const upgrades: SidebarWebUpgradeRoute[] = []
     const effects: Array<() => void | (() => void)> = []
     const ctx: FakeContext = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: () => () => {},
         registerUpgrade: (route) => { upgrades.push(route); return () => {} },
@@ -182,7 +179,7 @@ describe('host plugin smoke', () => {
     const { createServer } = await import('node:http')
     const server = createServer()
     server.on('upgrade', (req, socket, head) => {
-      upgrade.handler(req as never, socket as never, head as never)
+      upgrade.handler(req as never, socket as never, head as never, { principal: { kind: 'owner' }, signal: new AbortController().signal })
     })
     await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', () => { resolve() }) })
     const address = server.address()
@@ -212,7 +209,6 @@ describe('host plugin smoke', () => {
     const routes: SidebarWebRoute[] = []
     const effects: Array<() => void | (() => void)> = []
     const ctx: FakeContext = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: (route) => { routes.push(route); return () => {} },
         registerUpgrade: () => () => {},
@@ -234,7 +230,7 @@ describe('host plugin smoke', () => {
       // (`createReadStream` → `pipeline` into the response), which a
       // plain-object response stub cannot accept as a Writable.
       const { createServer } = await import('node:http')
-      const server = createServer((req, res) => { void route.handler(req as never, res as never) })
+      const server = createServer((req, res) => { void route.handler(req as never, res as never, { principal: { kind: 'owner' }, signal: new AbortController().signal }) })
       await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
       const address = server.address()
       if (address === null || typeof address === 'string') throw new Error('test setup: no server port')
@@ -522,7 +518,6 @@ describe('session cwd resolution over the API route', () => {
     const routes: SidebarWebRoute[] = []
     lastMountedRoutes = routes
     const ctx = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
         registerUpgrade: (route: SidebarWebUpgradeRoute) => { void route; return () => {} },
@@ -568,7 +563,7 @@ describe('session cwd resolution over the API route', () => {
       writeHead: (status: number) => { out.status = status },
       end: (chunk: unknown) => { out.body += String(chunk ?? '') },
     } as never
-    await route.handler(req, res)
+    await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
     return { ...JSON.parse(out.body) as { ok: boolean; value?: { cwd: string }; error?: { code?: string; message: string } }, status: out.status }
   }
 
@@ -588,7 +583,7 @@ describe('session cwd resolution over the API route', () => {
    */
   const invokeGetFull = async (route: SidebarWebRoute, url: string): Promise<{ status: number; body: string; headers: Record<string, string> }> => {
     const { createServer } = await import('node:http')
-    const server = createServer((req, res) => { void route.handler(req as never, res as never) })
+    const server = createServer((req, res) => { void route.handler(req as never, res as never, { principal: { kind: 'owner' }, signal: new AbortController().signal }) })
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
     try {
       const address = server.address()
@@ -773,7 +768,7 @@ describe('session cwd resolution over the API route', () => {
         workingDirectory: { get: () => current },
       })
       expect(await invoke(route, 'session.cwd', { sessionId: 'wd-linked' })).toMatchObject({ ok: true, value: { cwd: linked } })
-      events.push({ type: 'working-directory/change', seq: 1, time: 1, data: { cwd: main } })
+      events.push({ type: 'workspace-root/change', seq: 1, time: 1, data: { cwd: main } })
       current = main
       expect(await invoke(route, 'session.cwd', { sessionId: 'wd-linked' })).toMatchObject({ ok: true, value: { cwd: main } })
       expect(await invoke(route, 'git.status', { sessionId: 'wd-linked', cwd: linked })).toMatchObject({ ok: true, value: { branch: 'main' } })
@@ -792,7 +787,7 @@ describe('session cwd resolution over the API route', () => {
       sameBaseEvents.push({ type: 'turn/start', seq: 1, time: 1, data: { cwd: main } })
       expect(await invoke(sameBaseRoute, 'session.cwd', payload)).toMatchObject({ ok: true, value: { cwd: linked } })
       expect(snapshotEvents).toHaveBeenCalledTimes(1)
-      sameBaseEvents.push({ type: 'working-directory/change', seq: 2, time: 2, data: { cwd: main } })
+      sameBaseEvents.push({ type: 'workspace-root/change', seq: 2, time: 2, data: { cwd: main } })
       expect(await invoke(sameBaseRoute, 'session.cwd', payload)).toMatchObject({ ok: true, value: { cwd: main } })
       expect(await invoke(sameBaseRoute, 'session.cwd', payload)).toMatchObject({ ok: true, value: { cwd: main } })
       expect(snapshotEvents).toHaveBeenCalledTimes(2)
@@ -1644,7 +1639,6 @@ describe('sidechat prompt large-body admission', () => {
       isAttachmentError: () => false,
     }
     const ctx = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
         registerUpgrade: () => () => {},
@@ -1668,7 +1662,7 @@ describe('sidechat prompt large-body admission', () => {
       writeHead: (status: number) => { out.status = status },
       end: (chunk: unknown) => { out.body += String(chunk ?? '') },
     } as never
-    await route.handler(req as never, res)
+    await route.handler(req as never, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
     return { ...JSON.parse(out.body) as { ok: boolean; error?: { code?: string; message: string } }, status: out.status }
   }
 
@@ -1759,7 +1753,7 @@ const invokeRawWrite = async (payload: unknown): Promise<{
     write: () => true,
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return JSON.parse(out.body) as { ok: boolean; error?: { code?: string; message: string } }
 }
 
@@ -1791,7 +1785,7 @@ const invoke = async (route: SidebarWebRoute, method: string, payload: unknown):
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return JSON.parse(out.body) as { ok: boolean; value?: unknown; error?: { code?: string; message: string } }
 }
 
@@ -1848,7 +1842,6 @@ const mountWithSettings = (settings?: unknown, home?: string): SidebarWebRoute =
   const routes: SidebarWebRoute[] = []
   lastMountedRoutes = routes
   const ctx = {
-    connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
     webServer: {
       register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
       registerUpgrade: (route: SidebarWebUpgradeRoute) => { void route; return () => {} },
@@ -2096,7 +2089,6 @@ describe('agent sidebar-open tool gating', () => {
       configure: () => () => {},
     }
     const ctx = {
-      connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
       webServer: {
         register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
         registerUpgrade: (route: SidebarWebUpgradeRoute) => { void route; return () => {} },

@@ -11,7 +11,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 import { TextEditor } from '../src/client/TextEditor.tsx'
 import { attachLocale } from '../src/client/locales.ts'

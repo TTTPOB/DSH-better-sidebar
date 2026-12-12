@@ -24,7 +24,7 @@
  * route. It deliberately adds no top-level `SidebarPrefs` field.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { createElement } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { renderRoot, setupReactAct, type RenderedRoot } from './test-utils.ts'

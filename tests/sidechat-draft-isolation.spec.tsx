@@ -37,7 +37,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, type RenderedRoot } from './test-utils.ts'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { SideChatView } from '../src/client/SideChatView.tsx'

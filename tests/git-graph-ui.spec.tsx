@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { api, SidebarApiError } from '../src/client/api.ts'
 import { CommitDetails, messageBodyOf } from '../src/client/changes/CommitDetails.tsx'
 import { GitGraphSection, type GitGraphSectionProps } from '../src/client/changes/GitGraphSection.tsx'

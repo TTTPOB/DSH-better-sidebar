@@ -39,7 +39,7 @@
  * on screen — the same approach as tests/sidechat-scroll-follow.spec.tsx.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 
 /** Stubbed height of one mounted transcript row. */

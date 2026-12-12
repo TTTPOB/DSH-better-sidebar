@@ -13,7 +13,7 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { FileTree, joinChild, nameTaken } from '../src/client/FileTree.tsx'
 
 import { setupReactAct } from './test-utils.ts'

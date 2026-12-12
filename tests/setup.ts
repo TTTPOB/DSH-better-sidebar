@@ -13,6 +13,13 @@
  * environment exposes its instance as `globalThis.jsdom`; node-only suites
  * (no jsdom global) keep Node's accessor untouched.
  */
+import { vi } from 'vitest'
+
+vi.mock('@deepseek-ai/dsh-client-ui-primitives', async () =>
+  (await import('./client-factory.ts')).clientFactory('@deepseek-ai/dsh-client-ui-primitives'))
+vi.mock('@deepseek-ai/dsh-client-ui-slots', async () =>
+  (await import('./client-factory.ts')).clientFactory('@deepseek-ai/dsh-client-ui-slots'))
+
 const jsdomWindow = (globalThis as { jsdom?: { window?: Window } }).jsdom?.window
 const storage = jsdomWindow?.localStorage ?? (typeof window === 'undefined' ? undefined : window.localStorage)
 if (storage !== undefined) {

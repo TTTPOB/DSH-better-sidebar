@@ -1,6 +1,6 @@
 # dsh-better-sidebar
 
-> **个人 fork：TTTPOB / 0.28.2-fork1**。基于上游 0.28.2，修复 Cloudflare Access 异步鉴权；在 `(max-width: 1023px) and (pointer: coarse)` 设备上不挂载客户端增强，保留原生手机界面。设备模式在插件激活时确定，改变窗口/输入设备模式后请刷新页面。Host 后端仍加载。此 fork 只通过 [GitHub Release](https://github.com/TTTPOB/DSH-better-sidebar/releases) 的版本化 tarball 交付，不发布 npm；以下 npm 安装说明属于上游版本。
+> **个人 fork：0.32.1-fork2**。HTTP 与 WebSocket 使用宿主验证的所有者身份。移动端（`max-width: 1023px` 且 `pointer: coarse`）保持原生界面，切换设备模式后刷新生效。
 
 
 <div align="center">
@@ -10,7 +10,7 @@
   <a href="https://github.com/omdsh-dev/DSH-better-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/omdsh-dev/DSH-better-sidebar/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/omdsh-dev/DSH-better-sidebar/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/omdsh-dev/DSH-better-sidebar" /></a>
   <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
-  <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="支持的 DSH 版本：0.2.2-rc.2+" src="https://img.shields.io/badge/DSH-0.2.2--rc.2%2B-4d6bfe" /></a>
+  <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="支持的 DSH 版本：0.3.0-rc.1" src="https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe" /></a>
 </div>
 
 <div align="center">
@@ -41,13 +41,11 @@
 
 ## 🚀 安装
 
+使用 DSH **0.3.0-rc.1** 和该分支构建的 tarball。安装后硬刷新浏览器（Cmd/Ctrl+Shift+R）。
+
 ```sh
-dsh plugin --profile web add dsh-better-sidebar@latest
+dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork2.tgz
 ```
-
-装完**硬刷新浏览器**（Cmd/Ctrl+Shift+R）即可。要求 DSH **0.2.2-rc.2+**。
-
-> **兼容性警告：插件版本必须与宿主线匹配。** 截至 2026-11-12，DSH 的 npm `latest` 是 **0.2.2-rc.1**、`next` 是 **0.2.2-rc.2**。**v0.32.1 要求 DSH 0.2.2-rc.2+**；仍在 **0.2.2-rc.1** 的宿主必须固定 `dsh-better-sidebar@0.32.0`。仍停在 0.2.1 线（**0.2.1-rc.1 ~ rc.5**）的宿主必须固定 `dsh-better-sidebar@0.28.2`——v0.29.0 从未发布到 npm。DSH 0.2.1-alpha.5 用户固定 `dsh-better-sidebar@0.28.0-alpha.0`，**0.2.0-rc.2** 宿主固定 `dsh-better-sidebar@0.26.1`。0.x 的 caret 不跨 minor，因此一个构建无法同时服务两条宿主线。市场安装器按插件的 `latest` 安装、不按宿主版本选版本，旧宿主会收到版本拒绝错误——请升级宿主或显式固定版本。两个包的 `latest` 标签不是同一支持线。
 
 <details>
 <summary><b>按 DSH 版本选插件版本</b></summary>
@@ -68,23 +66,7 @@ dsh plugin --profile web add dsh-better-sidebar@latest
 
 </details>
 
-<details>
-<summary><b>其他安装方式</b></summary>
-
-**让 DSH 自己装**——把这段提示词发给任意一个 DSH 会话：
-
-```text
-帮我安装 dsh-better-sidebar 插件（DSH 侧边栏工作台），步骤：
-1. 先确认 DSH 为 0.2.2-rc.2 或更新版本，再执行 dsh plugin --profile web add dsh-better-sidebar@0.32.1
-2. 完成后提醒我硬刷新浏览器（Cmd/Ctrl+Shift+R）
-遇到报错先查 https://github.com/omdsh-dev/DSH-better-sidebar README 的常见问题表。
-```
-
-**一键脚本**——克隆本仓库后执行 `bash scripts/install.sh 0.32.1`（macOS / Linux / Windows Git Bash；Windows 原生用 `./scripts/install.ps1 -Version 0.32.1`），自动完成安装 + bundle 注册。
-
-**更新**：重跑一次安装命令即可，然后硬刷新浏览器。
-
-</details>
+本分支只支持 DSH 0.3.0-rc.1。旧版兼容表对应上游发行包，不含本分支的移动端策略。
 
 <details>
 <summary><b>常见问题</b></summary>
@@ -98,7 +80,7 @@ dsh plugin --profile web add dsh-better-sidebar@latest
 | 页面出现**两个侧边栏** | 双挂载。删掉 `~/.dsh/profiles/web/cordis.patch.yml` 里旧的手动挂载行（`- insert: ... better-sidebar ...`）；聚合包以不同 id 挂载本包时会自动退让，无需处理。 |
 | 升级后设置页的值去哪了 | DSH 0.1.7 起偏好写在 profile 里本插件的挂载行上（默认 entry id `better-sidebar`），插件首次启动会把旧 `settings.yaml` 里的配置一次性回迁，不会覆盖新设的值。 |
 | 终端无法使用 | 终端由 **DSH 自身**提供（本插件不自带 PTY），请查 DSH 侧文档；底部终端显示「宿主未提供终端能力」= 这个部署没挂终端控制器。 |
-| 提示 `dsh: command not found` | 先安装 DSH；或用 `npx -y --package @deepseek-ai/dsh@0.2.2-rc.2 dsh plugin --profile web add dsh-better-sidebar@0.32.1`。 |
+| 提示 `dsh: command not found` | 先安装 DSH；或用 `npx -y --package @deepseek-ai/dsh@0.3.0-rc.1 dsh plugin --profile web add dsh-better-sidebar@0.32.1`。 |
 
 </details>
 

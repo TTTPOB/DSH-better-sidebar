@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { DiffPane } from '../src/client/changes/DiffPane.tsx'
 import { DiffTab } from '../src/client/DiffTab.tsx'
 import { api } from '../src/client/api.ts'
@@ -176,13 +176,13 @@ describe('DiffPane external exits', () => {
   it('offers reveal/open when the host can open workspace paths', async () => {
     const worktree: SidebarDiffRef = { kind: 'worktree', path: 'src/a.ts', staged: false }
     vi.spyOn(api, 'gitDiff').mockResolvedValue({ diff: '' })
-    const openWorkspacePath = vi.fn(async () => ({ ok: true }))
+    const openFile = vi.fn(async () => ({ ok: true }))
     const ctx = {
       get: (name: string) => name === 'remote'
-        ? { session: {
-          canOpenWorkspacePath: async () => ({ ok: true, value: true }),
-          workspacePathApplications: async () => ({ ok: true, value: [] }),
-          openWorkspacePath,
+        ? { desktopFiles: {
+          canOpen: async () => ({ ok: true, value: true }),
+          applications: async () => ({ ok: true, value: [] }),
+          open: openFile,
         } }
         : undefined,
     } as unknown as Context
@@ -212,11 +212,11 @@ describe('DiffPane external exits', () => {
 
       act(() => { reveal!.click() })
       await flushEffects()
-      expect(openWorkspacePath).toHaveBeenCalledWith({ path: '/p/src/a.ts', action: 'reveal' })
+      expect(openFile).toHaveBeenCalledWith({ path: '/p/src/a.ts', action: 'reveal' })
 
       act(() => { open!.click() })
       await flushEffects()
-      expect(openWorkspacePath).toHaveBeenCalledWith({ path: '/p/src/a.ts' })
+      expect(openFile).toHaveBeenCalledWith({ path: '/p/src/a.ts' })
     } finally {
       act(() => { root.unmount() })
       container.remove()

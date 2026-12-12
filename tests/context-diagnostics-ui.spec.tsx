@@ -21,7 +21,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createElement, type ReactNode } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 import {
   ContextDiagnosticsAlert,

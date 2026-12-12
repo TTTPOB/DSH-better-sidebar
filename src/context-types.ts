@@ -74,17 +74,25 @@ export interface SidebarUpgradeSocket {
  *  global leaks into the declaration graph). */
 export type SidebarUpgradeHead = Uint8Array
 
+/** Identity selected by WebServer after source and credential verification. */
+export interface SidebarPeer {
+  readonly principal: { readonly kind: string }
+  readonly signal: AbortSignal
+}
+
 /** One named webserver route (mirror of the host-webserver WebRoute). */
 export interface SidebarWebRoute {
   kind: 'exact' | 'prefix'
   path: string
-  handler: (req: SidebarHttpRequest, res: SidebarHttpResponse) => void | Promise<void>
+  auth: 'required'
+  handler: (req: SidebarHttpRequest, res: SidebarHttpResponse, peer?: SidebarPeer) => void | Promise<void>
 }
 
 /** One exact-path HTTP upgrade registration (mirror of WebUpgradeRoute). */
 export interface SidebarWebUpgradeRoute {
   path: string
-  handler: (req: SidebarHttpRequest, socket: SidebarUpgradeSocket, head: SidebarUpgradeHead) => void | Promise<void>
+  auth: 'required'
+  handler: (req: SidebarHttpRequest, socket: SidebarUpgradeSocket, head: SidebarUpgradeHead, peer?: SidebarPeer) => void | Promise<void>
 }
 
 /** The webServer service face this plugin uses. */
@@ -116,12 +124,9 @@ export interface SidebarSessionStore {
 }
 
 /**
- * Host request admission plus the client transport recovery face.
+ * Client transport recovery face.
  */
 export interface SidebarConnectionService {
-  /** Public asynchronous Host/Origin and authentication policy, including Access. */
-  admitAsync(request: { headers: Record<string, string | string[] | undefined> }): Promise<{ readonly peer: unknown } | { readonly rejection: 401 | 403 }>
-  accessExpiresAt(request: { headers: Record<string, string | string[] | undefined> }): number | undefined
   state: {
     getSnapshot(): 'connected' | 'disconnected' | 'connecting' | undefined
     subscribe(listener: () => void): () => void
@@ -870,6 +875,7 @@ export interface SidebarContextShape {
   workingDirectory: {
     readonly defaultDirectory?: string
     get(session: { header: SidebarSessionHeader }): string
+    host(session: { header: SidebarSessionHeader }): { readonly id: string; readonly cwd: string } | undefined
   }
   /** Native host request admission and client transport recovery. */
   connection: SidebarConnectionService

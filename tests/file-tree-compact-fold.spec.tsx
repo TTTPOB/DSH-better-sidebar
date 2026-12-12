@@ -17,7 +17,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { FileTree } from '../src/client/FileTree.tsx'
 import { MAX_COMPACT_DEPTH } from '../src/client/file-tree-compact.ts'
 

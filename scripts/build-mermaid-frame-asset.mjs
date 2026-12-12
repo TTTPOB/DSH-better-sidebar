@@ -15,9 +15,7 @@
  * single HTML document. The document is embedded in the mermaid lazy chunk as
  * a string and turned into a blob: URL at runtime.
  *
- * Runs from `prepare` / `build` / `bundle` / `watch`, so a fresh install (and
- * a git-source install, which builds through `prepare`) always has the asset
- * before tsc/vitest/tsdown need it.
+ * Build, bundle and watch generate this asset. Run `pnpm build:asset` before standalone checks in a fresh checkout.
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

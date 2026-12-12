@@ -8,7 +8,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 import { SidebarApiError } from '../src/client/api.ts'
 import { TextEditor } from '../src/client/TextEditor.tsx'

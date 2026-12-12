@@ -17,7 +17,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 
 // The act() environment flag (React 18.2 reads it before flushing effects).
 import { setupReactAct } from './test-utils.ts'
@@ -367,8 +367,8 @@ describe('Sidebar tab context menu reveal', () => {
   /**
    * The whole shell on a fake host: the bottom workbench holds one file tab,
    * and the reveal row must reach the host's open-in-app remote — the same
-   * call the explorer's own reveal row makes (`ctx.remote.session.
-   * openWorkspacePath({ path, action: 'reveal' })`). This is the only
+   * call the explorer's own reveal row makes (`ctx.remote.desktopFiles.
+   * open({ path, action: 'reveal' })`). This is the only
    * coverage of the shell's own wiring between the strip resolver and the
    * open-in-app adapter; `tests/open-in-app.spec.ts` covers the adapter.
    */
@@ -393,7 +393,7 @@ describe('Sidebar tab context menu reveal', () => {
       sessions: { list: { subscribe: () => () => {}, getSnapshot: () => sessionsSnapshot } },
       get: (name: string) => ({
         betterSidebar: service,
-        remote: { session: { openWorkspacePath: reveal } },
+        remote: { desktopFiles: { open: reveal } },
         sidebarRight: { mounted: { subscribe: () => () => {}, getSnapshot: () => 's1' } },
       })[name],
     }

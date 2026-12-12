@@ -26,7 +26,6 @@ import type { SidebarWebRoute } from '../src/context-types.ts'
 import { removeTree } from './temp-tree.ts'
 
 interface FakeContext {
-  connection: { admitAsync: () => Promise<{ peer: object }> }
   webServer: {
     register: (route: SidebarWebRoute) => () => void
     registerUpgrade: () => () => void
@@ -67,7 +66,6 @@ function workspace(name: string): string {
 async function serve(workspace: string): Promise<{ origin: string; routes: SidebarWebRoute[] }> {
   const routes: SidebarWebRoute[] = []
   const ctx: FakeContext = {
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: { register: (route) => { routes.push(route); return () => {} }, registerUpgrade: () => () => {} },
     sessions: { get: () => ({ header: { cwd: workspace } }) },
     tools: { register: () => () => {} },
@@ -88,7 +86,7 @@ async function serve(workspace: string): Promise<{ origin: string; routes: Sideb
       res.end()
       return
     }
-    void matched.handler(req, res)
+    void matched.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   }
   const server = createServer((req, res) => { dispatch(req as never, res as never) })
   servers.push(server)

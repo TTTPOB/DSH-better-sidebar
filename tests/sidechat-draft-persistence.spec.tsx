@@ -42,7 +42,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { useSidechatDraft } from '../src/client/sidechat-draft.ts'
 import type { SidechatImageLimits } from '../src/sidechat-images.ts'
 import { setupReactAct } from './test-utils.ts'

@@ -5,8 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const baseline = '0.2.2-rc.2'
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const baseline: string = pkg.devDependencies['@deepseek-ai/dsh-session']
 const bash = readFileSync(new URL('../scripts/install.sh', import.meta.url), 'utf8')
 const powershell = readFileSync(new URL('../scripts/install.ps1', import.meta.url), 'utf8')
 const e2e = readFileSync(new URL('../scripts/e2e-common.sh', import.meta.url), 'utf8')
@@ -14,7 +14,7 @@ const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url),
 
 describe('DSH host baseline', () => {
   it('keeps all DSH package peers and dev pins on the exact baseline', () => {
-    for (const [section, prefix] of [['peerDependencies', '^'], ['devDependencies', '']] as const) {
+    for (const [section, prefix] of [['peerDependencies', ''], ['devDependencies', '']] as const) {
       const entries = Object.entries(pkg[section]).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
       expect(entries.length, section).toBeGreaterThan(0)
       for (const [name, version] of entries) {

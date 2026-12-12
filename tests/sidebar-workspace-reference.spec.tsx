@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { Sidebar } from '../src/client/Sidebar.tsx'
 import { createSidebarStore } from '../src/client/state.ts'
 import { createBetterSidebarService } from '../src/client/service.ts'

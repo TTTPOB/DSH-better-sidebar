@@ -10,7 +10,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement, type ReactElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import './browser-globals.ts'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 import { useSessionPhase } from '../src/client/session-phase.ts'

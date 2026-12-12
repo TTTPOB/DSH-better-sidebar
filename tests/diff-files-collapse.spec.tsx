@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { DiffFiles } from '../src/client/diff/DiffFiles.tsx'
 import { parseUnifiedDiff } from '../src/client/diff/rows.ts'
 

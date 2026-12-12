@@ -16,7 +16,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { EditorView } from '@codemirror/view'
 import type { TransactionSpec } from '@codemirror/state'
 import { renderRoot, setupReactAct } from './test-utils.ts'

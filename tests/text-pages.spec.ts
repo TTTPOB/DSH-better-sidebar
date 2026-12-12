@@ -13,7 +13,7 @@
 import './browser-globals.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { useTextPager, type TextPager } from '../src/client/text-pages.ts'
 import { renderRoot, setupReactAct } from './test-utils.ts'
 

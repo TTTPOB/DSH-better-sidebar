@@ -40,7 +40,7 @@
  * options there and are defined on the dispatched event.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import type { RenderedRoot } from './test-utils.ts'
 

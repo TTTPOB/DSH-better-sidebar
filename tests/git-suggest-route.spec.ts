@@ -208,7 +208,6 @@ function mount(setup: {
     },
     logger: { info: () => {}, warn: () => {} },
     profileContext: undefined,
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: {
       register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
       registerUpgrade: (_route: SidebarWebUpgradeRoute) => () => {},
@@ -252,7 +251,7 @@ async function invoke<T = unknown>(route: SidebarWebRoute, method: string, paylo
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return { ...JSON.parse(out.body) as Invoked<T>, status: out.status }
 }
 

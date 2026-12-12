@@ -22,7 +22,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement, type ReactNode } from 'react'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 
 const { sessionCwd } = vi.hoisted(() => ({ sessionCwd: vi.fn() }))
 

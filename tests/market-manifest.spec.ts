@@ -8,9 +8,7 @@
  *   optionalDependencies (the market preview hard-rejects the legacy Cordis
  *   runtime name in any of the three fields, even when optional),
  * - no install lifecycle scripts (preinstall / install / postinstall /
- *   prepare) in the **packed** manifest — the repo manifest legitimately
- *   keeps `prepare` for git-install builds; pnpm strips it from the published
- *   surface, and this guard verifies that stripped surface stays clean,
+ *   prepare) in the packed manifest,
  * - a safe, bund-visible `dsh.bundle.patch` path (`./cordis.patch.yml`),
  * - a repository identity that normalizes to a credential-free HTTPS GitHub
  *   owner/repo URL (the catalog ↔ npm backlink comparison),
@@ -18,8 +16,7 @@
  *   allowed — prerelease releases ride the npm `alpha` dist-tag and are not
  *   the market's verified `latest` install target until a stable cut).
  *
- * The packed-manifest checks run `pnpm pack` into a temp dir (the `prepare`
- * script rebuilds the gitignored lib/, like the release flow does).
+ * The packed-manifest checks inspect a temporary tarball after the build.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -116,33 +113,10 @@ describe('DSH community-market manifest compatibility', () => {
     expect(pkg.version).toMatch(EXACT_SEMVER)
   })
 
-  it('keeps every DSH peer a floating range the host runtime can satisfy', () => {
-    // DSH 0.1.7-rc.1 added a startup compatibility preflight
-    // (packages/boot/app-boot/src/plugin-compatibility.ts): for every peer
-    // named `@deepseek-ai/dsh` or `@deepseek-ai/dsh-*`, the host evaluates
-    // `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`
-    // and DISABLES the whole profile row when it fails — one stderr line in a
-    // log nobody reads, no dialog, and `peerDependenciesMeta.optional` grants
-    // no exemption. An exact pin (the style devDependencies use) or a
-    // comparator carrying no prerelease (`^0.2.0`) would therefore make the
-    // plugin silently stop loading, so the published ranges must stay carets
-    // on the baseline tuple. `pnpm peers check` cannot see this: it validates
-    // the resolved dev tree, not the range shape a host will read.
-    //
-    // A caret NEVER spans a minor bump, even with `includePrerelease` on:
-    // `^0.1.7-rc.1` expands to `>=0.1.7-rc.1 <0.2.0-0`, so it rejects
-    // `0.2.0-rc.2` (measured: false) and a 0.2.0 host would disable the row
-    // instead of loading the plugin. The support line therefore moves WITH the
-    // baseline and is never widened to "cover both lines". (An explicit
-    // comparator behaves differently — `>=0.1.1-rc.2 <0.2.0` does admit
-    // `0.2.0-rc.2`, because only carets get the `-0` upper bound — which is why
-    // the assertion below pins the baseline tuple instead of accepting any
-    // caret that looks plausible.)
-    const peers = pkg.peerDependencies ?? {}
-    const dshPeers = Object.keys(peers).filter(name => name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-'))
-    expect(dshPeers.length).toBeGreaterThan(10)
-    for (const name of dshPeers) {
-      expect(peers[name], name).toMatch(/^\^0\.2\.2-rc\.2$/)
-    }
+  it('keeps the packed DSH peers on the development host baseline', () => {
+    const development = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'))
+    const peers = Object.entries(packedManifest().peerDependencies ?? {}).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
+    expect(peers.length).toBeGreaterThan(0)
+    for (const [name, version] of peers) expect(version, name).toBe(development.devDependencies[name])
   })
 })

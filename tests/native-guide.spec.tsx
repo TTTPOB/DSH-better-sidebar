@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { GuideGrid, NativeGuide } from '../src/client/native/guide.tsx'
 import { createNativeGuideCatalog, mergeGuideEntries } from '../src/client/native/guide-catalog.ts'
 import { registerNativeSurface } from '../src/client/native/index.ts'

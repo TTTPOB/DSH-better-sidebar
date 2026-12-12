@@ -51,7 +51,7 @@
  * implementation, the dispatched `toggle` covers the `onToggle` one.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { t } from '../src/client/locales.ts'
 

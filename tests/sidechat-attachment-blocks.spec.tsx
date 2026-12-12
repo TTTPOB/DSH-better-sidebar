@@ -27,10 +27,9 @@
  *    first test's `att-user` read is still expected, because the assistant
  *    message in the fixture references that same attachment id.
  * 2. BYTES COME FROM THE HOST REMOTE ONLY:
- *      `ctx.get('remote').session.attachment({ sessionId, attachmentId })`
+ *      `ctx.get('remote').session.attachment({ sessionId, attachment })`
  *    with `sessionId` = the THREAD's id (the session whose own log references
- *    the attachment — `tab.meta.threadId`), and `attachmentId` =
- *    `block.attachment.attachmentId`.
+ *    the attachment — `tab.meta.threadId`), and the complete `block.attachment`.
  *    `ctx.get('uiConversation').imageUrl(...)` is NEVER used: that path rejects
  *    for a side thread the client never retained (it resolves through
  *    `sessions.binding()`, which only exists for retained scopes).
@@ -108,6 +107,7 @@ function imageRef(attachmentId: string, name: string): Record<string, unknown> {
     bytes: Buffer.byteLength(payloadOf(attachmentId)),
     width: 4,
     height: 4,
+    originalDimensions: { width: 8, height: 8 },
     name,
   }
 }
@@ -257,8 +257,9 @@ function fakeCtx(remote: unknown, uiConversation?: unknown): unknown {
 function remoteStub(answer: (call: AttachmentCall) => Promise<unknown>): unknown {
   return {
     session: {
-      attachment: async (request: { sessionId: string; attachmentId: string }) => {
-        const call = { sessionId: request.sessionId, attachmentId: request.attachmentId }
+      attachment: async (request: { sessionId: string; attachment: { attachmentId: string } }) => {
+        expect(request.attachment).toEqual(refOf(request.attachment.attachmentId))
+        const call = { sessionId: request.sessionId, attachmentId: request.attachment.attachmentId }
         calls.push(call)
         return answer(call)
       },

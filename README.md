@@ -1,6 +1,6 @@
 # dsh-better-sidebar
 
-> **Personal fork: TTTPOB / 0.28.2-fork1**. Based on upstream 0.28.2, with asynchronous Cloudflare Access admission and no client enhancement on `(max-width: 1023px) and (pointer: coarse)` devices. The native mobile UI remains in control; reload after changing device mode. The Host backend remains loaded. This fork ships versioned tarballs through [GitHub Releases](https://github.com/TTTPOB/DSH-better-sidebar/releases), not npm. The npm instructions below describe upstream releases.
+> **Personal fork: 0.32.1-fork2**. HTTP and WebSocket routes require a host-verified owner. Mobile devices (`max-width: 1023px` and `pointer: coarse`) keep the native UI. Refresh after changing device mode.
 
 
 <div align="center">
@@ -10,7 +10,7 @@
   <a href="https://github.com/omdsh-dev/DSH-better-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/omdsh-dev/DSH-better-sidebar/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/omdsh-dev/DSH-better-sidebar/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/omdsh-dev/DSH-better-sidebar" /></a>
   <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
-  <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="Supported DSH versions: 0.2.2-rc.2+" src="https://img.shields.io/badge/DSH-0.2.2--rc.2%2B-4d6bfe" /></a>
+  <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="Supported DSH versions: 0.3.0-rc.1" src="https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe" /></a>
 </div>
 
 <div align="center">
@@ -41,13 +41,11 @@ With the `dsh-context` plugin installed, three places offer a one-click jump int
 
 ## 🚀 Installation
 
+Use DSH **0.3.0-rc.1** and a tarball built from this branch. Hard-refresh the browser after installation (Cmd/Ctrl+Shift+R).
+
 ```sh
-dsh plugin --profile web add dsh-better-sidebar@latest
+dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork2.tgz
 ```
-
-Then **hard-refresh the browser** (Cmd/Ctrl+Shift+R). Requires DSH **0.2.2-rc.2+**.
-
-> **Compatibility warning — match the plugin to the host line.** As of 2026-11-12, DSH's npm `latest` is **0.2.2-rc.1** and `next` is **0.2.2-rc.2**. **v0.32.1 requires DSH 0.2.2-rc.2+**; hosts on **0.2.2-rc.1** must pin `dsh-better-sidebar@0.32.0`. Hosts on the 0.2.1 line (**0.2.1-rc.1 ~ rc.5**) must pin `dsh-better-sidebar@0.28.2` — v0.29.0 was never published to npm. DSH 0.2.1-alpha.5 users must pin `dsh-better-sidebar@0.28.0-alpha.0`, and hosts still on **0.2.0-rc.2** must pin `dsh-better-sidebar@0.26.1`. A 0.x caret never spans a minor version, so one plugin build cannot serve two host lines. The marketplace installer picks the plugin's `latest` regardless of host version, so an old host gets a version-rejection error — upgrade the host or pin the version explicitly. The two packages' `latest` tags are independent.
 
 <details>
 <summary><b>Pick the plugin version for your DSH version</b></summary>
@@ -68,23 +66,7 @@ Always pin **exact versions** for older releases (`latest` moves forward with ea
 
 </details>
 
-<details>
-<summary><b>Other ways to install</b></summary>
-
-**Let DSH install it for you** — paste this prompt into any DSH session:
-
-```text
-Install the dsh-better-sidebar plugin (a sidebar workbench for DSH):
-1. Confirm DSH is 0.2.2-rc.2 or newer, then run dsh plugin --profile web add dsh-better-sidebar@0.32.1
-2. Remind me to hard-refresh the browser (Cmd/Ctrl+Shift+R) afterwards
-If something fails, check the FAQ table in https://github.com/omdsh-dev/DSH-better-sidebar README first.
-```
-
-**One-line script** — clone this repo and run `bash scripts/install.sh 0.32.1` (macOS / Linux / Windows Git Bash; `./scripts/install.ps1 -Version 0.32.1` for native Windows). It handles installation + bundle registration.
-
-**Updating**: just re-run the install command, then hard-refresh the browser.
-
-</details>
+This fork targets only DSH 0.3.0-rc.1. The older versions above are upstream packages without this fork’s mobile policy.
 
 <details>
 <summary><b>FAQ</b></summary>
@@ -98,7 +80,7 @@ If something fails, check the FAQ table in https://github.com/omdsh-dev/DSH-bett
 | **Two sidebars** on the page | Double mounting. Remove the legacy manual mount line (`- insert: ... better-sidebar ...`) from `~/.dsh/profiles/web/cordis.patch.yml`; aggregate packages mounting this package under a different id are auto-yielded, no action needed. |
 | Settings values gone after upgrade | Since DSH 0.1.7, preferences live on this plugin's mount row in the profile (default entry id `better-sidebar`). The plugin migrates your old `settings.yaml` values once on first start and never overwrites newer values. |
 | Terminal unavailable | Terminals are provided by **DSH itself** (this plugin ships no PTY) — see DSH docs; "host provides no terminal capability" in the bottom terminal means this deployment has no terminal controller mounted. |
-| `dsh: command not found` | Install DSH first; or use `npx -y --package @deepseek-ai/dsh@0.2.2-rc.2 dsh plugin --profile web add dsh-better-sidebar@0.32.1`. |
+| `dsh: command not found` | Install DSH first; or use `npx -y --package @deepseek-ai/dsh@0.3.0-rc.1 dsh plugin --profile web add dsh-better-sidebar@0.32.1`. |
 
 </details>
 

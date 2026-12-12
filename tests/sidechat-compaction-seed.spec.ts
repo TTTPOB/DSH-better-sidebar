@@ -8,13 +8,15 @@
  * folds to the SAME surface as the parent — identical model-visible
  * conversation, same provider context-cache prefix — while the shadowed
  * bulk never lands in the durable copy. The construction is verified with
- * the REAL fold (`foldSurface` from `@deepseek-ai/dsh-session/surface`) and
+ * the REAL fold (`foldSurface` from `@deepseek-ai/dsh-session-store`) and
  * checked by the real session seed validator: when the tail cannot be proven
  * equivalent, the builder falls back to today's verbatim full copy.
  */
 import { describe, expect, it } from 'vitest'
-import { deriveEventMessage, foldSurface } from '@deepseek-ai/dsh-session/surface'
-import { Session, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { deriveEventMessage } from '@deepseek-ai/dsh-session'
+import { foldSurface } from '@deepseek-ai/dsh-session-store'
+import { createSession } from './session-fixture.ts'
+import { SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
 import { buildSidechatInheritance } from '../src/sidechat-core.ts'
 import type { SidebarSessionEvent } from '../src/context-types.ts'
@@ -328,7 +330,7 @@ function expectContiguous(seed: readonly { seq: number }[]): void {
 /** Validate a complete inherited seed through the same real constructor as the routes. */
 function expectAcceptedSeed(seed: readonly SidebarSessionEvent[]): void {
   const id = 'session-compaction-seed-acceptance' as SessionId
-  const session = Session.create(
+  const session = createSession(
     id,
     seed as unknown as readonly SessionEvent[],
     { version: SESSION_FORMAT_VERSION, id, createdAt: Date.now(), isSeeded: true },
@@ -814,7 +816,7 @@ describe('buildSidechatInheritance compaction tail', () => {
     // the positional inbox fold replays; without it the claim dangles and
     // the host's durable-inbox projection rejects the seed during thread
     // creation (caught on the real deployment's main session during e2e;
-    // Session.create itself does not validate this face).
+    // createSession itself does not validate this face).
     const events = [...systemHead(), ...oldSpan().events]
     const shadowTurn = turn(9, 2, { callId: 'c-shadow', result: 'shadow result' })
     events.push(...shadowTurn.events)

@@ -96,12 +96,14 @@ import {
   sideThreadRows,
   threadHasCompletedTurn,
   threadTrailingPending,
-  type SidechatLiveEvent,
-  type SidechatModelCatalog,
-  type SidechatModelInfo,
-  type SidechatPendingInput,
-  type SidechatThreadInfo,
   type SideThreadRow,
+} from '../sidechat-view.ts'
+import type {
+  SidechatLiveEvent,
+  SidechatModelCatalog,
+  SidechatModelInfo,
+  SidechatPendingInput,
+  SidechatThreadInfo,
 } from '../sidechat-core.ts'
 import {
   formatDurationMs,

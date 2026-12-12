@@ -143,7 +143,6 @@ describe('createWorkspaceFile', () => {
  * editor reads.
  */
 interface FakeContext {
-  connection: { admitAsync: () => Promise<{ peer: object }> }
   webServer: {
     register: (route: SidebarWebRoute) => () => void
     registerUpgrade: () => () => void
@@ -160,7 +159,6 @@ interface FakeContext {
 function mountApi(workspace: string): SidebarWebRoute {
   const routes: SidebarWebRoute[] = []
   const ctx: FakeContext = {
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: { register: (route) => { routes.push(route); return () => {} }, registerUpgrade: () => () => {} },
     sessions: { get: () => ({ header: { cwd: workspace } }) },
     tools: { register: () => () => {} },
@@ -193,7 +191,7 @@ async function invoke(route: SidebarWebRoute, method: string, payload: unknown):
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return { ...JSON.parse(out.body) as Invoked, status: out.status }
 }
 

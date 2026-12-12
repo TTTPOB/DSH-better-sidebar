@@ -13,7 +13,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { TaskWindow } from '../src/client/TaskWindow.tsx'
 import type { Context } from '../src/context-types.ts'
 import type { SidebarTeamTaskView } from '../src/context-types.ts'

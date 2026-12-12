@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { CommitModelSettings } from '../src/client/changes/CommitModelSettings.tsx'
 import { createSidebarStore } from '../src/client/state.ts'
 import { api, type GitModelCatalog } from '../src/client/api.ts'

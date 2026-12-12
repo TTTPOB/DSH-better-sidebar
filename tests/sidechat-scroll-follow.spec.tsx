@@ -41,7 +41,7 @@
  * pixels on screen — the same approach as tests/editor-large-file.spec.tsx.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 
 /** Contract constant: the host's near-bottom threshold (use-chat-reading.ts). */

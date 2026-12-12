@@ -43,7 +43,7 @@
  * does not depend on the renderer's class names.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { t } from '../src/client/locales.ts'
 

@@ -42,7 +42,7 @@
  * the `<details>` the way a summary click does.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { installSidechatHarness, type SidechatHarness } from './helpers/sidechat-view-harness.tsx'
 import { toolArgsSummary } from '../src/client/sidechat-transcript.ts'
 import { t } from '../src/client/locales.ts'

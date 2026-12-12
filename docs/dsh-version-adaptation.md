@@ -7,20 +7,17 @@
 
 | 项 | 值 |
 | --- | --- |
-| 基线宿主 | **DSH 0.2.2-rc.2**（v0.32.1 起） |
-| DSH peer 数量 | **14 条** `@deepseek-ai/dsh-*`，下限全部 `^0.2.2-rc.2` |
-| devDependencies | 每条 DSH 包精确钉 `0.2.2-rc.2`（**30 条**：0.2.2-rc.2 新增的传递 peer `@deepseek-ai/dsh-error` 已提升进 devDependencies） |
-| 伴随依赖 | Cordis peer `^4.1.0` / dev `4.1.0`、group `~1.1.0`、schemastery `~3.19.0` 解析、include `1.1.0` |
-| `engines.dsh` | **不声明**（package.json 里没有该字段，走 peer 兼容性检查；`dsh.plugin.json#engines.dsh` 不参与判定） |
-| 守护测试 | tests/market-manifest.spec.ts（peer 形状）+ tests/dsh-baseline.spec.ts（CI / 脚本 / 文档同版） |
-
-14 条 peer 里包含 `dsh-client-ui-input-trigger`（划选引用 chip 的 `ctx.inputTriggers` 服务）；新增 peer 必须同批更新 AGENTS、本文件、指南与 README 的计数。
+| 基线宿主 | **DSH 0.3.0-rc.1**（0.32.1-fork2） |
+| DSH 依赖 | 所有 DSH peer 与开发依赖精确匹配基线；Session Store 只在宿主端使用 |
+| 配套依赖 | Cordis 4.2、group/include 1.2、Schemastery 3.20、React 19 |
+| 兼容校验 | `package.json` 的 DSH peer；`tests/dsh-baseline.spec.ts` 交叉检查脚本与开发版本，`tests/market-manifest.spec.ts` 检查实际打包结果 |
 
 ## 2. 支持线（用户侧）
 
 | 用户的 DSH | 应安装的插件 |
 | --- | --- |
-| **0.2.2-rc.2+** | **v0.32.1**（当前线） |
+| **0.3.0-rc.1** | **0.32.1-fork2** |
+| 0.2.2-rc.2 | v0.32.1 |
 | 0.2.2-rc.1 | **v0.32.0** |
 | 0.2.1-rc.1 ~ 0.2.1-rc.5 | **v0.28.2** |
 | 0.2.1-alpha.5 | v0.28.0-alpha.0 |

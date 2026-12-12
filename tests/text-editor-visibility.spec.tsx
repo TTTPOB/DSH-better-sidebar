@@ -5,7 +5,7 @@
  */
 // @vitest-environment jsdom
 import './browser-globals.ts'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -15,7 +15,7 @@ import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 import { FileTree } from '../src/client/FileTree.tsx'
 
 import { setupReactAct } from './test-utils.ts'
@@ -241,7 +241,7 @@ describe('FileTree multi-selection', () => {
     // The only trailing siblings are the menu's portal anchor and the hidden
     // file input, so the bar IS the last piece of tree content.
     const content = [...body.children].filter(child =>
-      child.tagName !== 'INPUT' && !(child as HTMLElement).className.includes('_root_'))
+      child.tagName !== 'INPUT' && !(child.tagName === 'SPAN' && child.textContent === '' && !child.querySelector('button, a, input')))
     expect(content[content.length - 1]).toBe(bar)
     // jsdom has no layout: the sheet is the evidence for the docking mechanic.
     const sheet = readFileSync('src/client/sidebar.module.css', 'utf8')

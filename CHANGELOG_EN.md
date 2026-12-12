@@ -4,6 +4,10 @@
 >
 > 📝 The Chinese [CHANGELOG](./CHANGELOG.md) is the authoritative, item-by-item record; this file carries the English summaries and has historically lagged behind it. Where the two disagree, the Chinese one is current.
 
+### v0.32.1-fork2
+
+Target DSH 0.3.0-rc.1 and React 19. Sidebar routes use the host-verified Peer. Touch phones keep the native UI. Side threads inherit the workspace and execution host; only the Host loads Session Store.
+
 ### v0.32.1
 
 - 🧩 **DSH 0.2.2-rc.2 support**: the plugin baseline moves to the newest 0.2.2 RC and follows that host's client contract and team service.

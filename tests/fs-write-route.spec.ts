@@ -32,7 +32,6 @@ import type { SidebarWebRoute } from '../src/context-types.ts'
 import { removeTree } from './temp-tree.ts'
 
 interface FakeContext {
-  connection: { admitAsync: () => Promise<{ peer: object }> }
   webServer: {
     register: (route: SidebarWebRoute) => () => void
     registerUpgrade: () => () => void
@@ -56,7 +55,6 @@ interface Mounted {
 function mountApi(workspace: string): Mounted {
   const routes: SidebarWebRoute[] = []
   const ctx: FakeContext = {
-    connection: { admitAsync: async () => ({ peer: {} }) },
     webServer: { register: (route) => { routes.push(route); return () => {} }, registerUpgrade: () => () => {} },
     sessions: { get: () => ({ header: { cwd: workspace } }) },
     tools: { register: () => () => {} },
@@ -92,7 +90,7 @@ async function invoke(route: SidebarWebRoute, method: string, payload: unknown):
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return { ...JSON.parse(out.body) as Invoked, status: out.status }
 }
 
@@ -124,7 +122,7 @@ async function invokeWrite(
     writeHead: (status: number) => { out.status = status },
     end: (chunk: unknown) => { out.body += String(chunk ?? '') },
   } as never
-  await mounted.write.handler(req, res)
+  await mounted.write.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return { ...JSON.parse(out.body) as Invoked, status: out.status }
 }
 
@@ -322,7 +320,7 @@ describe('/sidebar/write route', () => {
         writeHead: (status: number) => { out.status = status },
         end: (chunk: unknown) => { out.body += String(chunk ?? '') },
       } as never
-      await route.write.handler(req, res)
+      await route.write.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
       expect({ ...JSON.parse(out.body) as Invoked, status: out.status })
         .toMatchObject({ ok: false, status: 400, error: { code: 'bad-request' } })
     } finally {

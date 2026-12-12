@@ -15,7 +15,7 @@
  */
 import type { ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { act } from 'react-dom/test-utils'
+import { act } from 'react'
 
 /**
  * Declare this file's environment as a React act() environment (React 18.2

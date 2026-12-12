@@ -9,7 +9,6 @@ import type { SidebarWebRoute } from '../src/context-types.ts'
 function mountApi(cwd: string): SidebarWebRoute {
   const routes: SidebarWebRoute[] = []
   const ctx = {
-    connection: { admitAsync: async () => ({ peer: {} }), accessExpiresAt: () => undefined },
     webRuntime: { trustedHosts: [] },
     webServer: {
       register: (route: SidebarWebRoute) => { routes.push(route); return () => {} },
@@ -36,7 +35,7 @@ async function read(route: SidebarWebRoute, path: string): Promise<{
   } as never
   let result = ''
   const res = { writeHead: () => {}, end: (chunk: unknown) => { result += String(chunk ?? '') } } as never
-  await route.handler(req, res)
+  await route.handler(req, res, { principal: { kind: 'owner' }, signal: new AbortController().signal })
   return JSON.parse(result)
 }
 
