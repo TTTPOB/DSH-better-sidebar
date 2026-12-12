@@ -154,7 +154,7 @@ async function openSidechat() {
   const expand = page.locator('[data-sidebar-right-expand]:visible').first()
   if (await expand.isVisible()) await expand.click()
   if (await composer().isVisible().catch(() => false)) return
-  const entry = page.locator('[data-sidebar-right-guide-entry="sidechat"]').first()
+  const entry = page.locator('[data-sidebar-right-guide-entry="better-sidechat"]').first()
   if (!await entry.isVisible()) await page.locator('[data-dockkit-add-tab]:visible').first().click()
   await expect(page.locator('[data-sidebar-right-guide-entry="terminal"]')).toHaveCount(1)
   await expect(page.locator('[data-sidebar-right-guide-entry="browser"]')).toHaveCount(0)

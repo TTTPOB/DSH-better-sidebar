@@ -249,7 +249,12 @@ function setViewport(width: number): void {
 function mountSidebar(
   width: number,
   bottomOpen = false,
-  options: { columnExpanded?: boolean; activeKind?: string; prefs?: Record<string, unknown> } = {},
+  options: {
+    columnExpanded?: boolean
+    activeKind?: string
+    prefs?: Record<string, unknown>
+    restored?: { tabsIn: (sessionId: string) => { id: string; kind: string; contentId: string }[]; closeIn: (sessionId: string, id: string) => void }
+  } = {},
 ): MountedSidebar {
   setViewport(width)
   vi.stubGlobal('WebSocket', FakeWebSocket)
@@ -281,6 +286,7 @@ function mountSidebar(
     sessionId,
     options.activeKind ?? 'subagent',
   )
+  Object.assign(column.face, options.restored)
   const localeSnapshot = { active: 'en' }
   const ctx = {
     locale: { subscribe: () => () => {}, getSnapshot: () => localeSnapshot },
@@ -447,6 +453,26 @@ afterEach(() => {
   localStorage.clear()
   document.body.innerHTML = ''
   setViewport(1024)
+})
+
+describe('restored native side conversation tabs', () => {
+  it('closes only retired thread pages as each Session mounts, including when enhanced threads are disabled', () => {
+    const closeIn = vi.fn()
+    const tabsIn = vi.fn((sessionId: string) => [
+      { id: 'official', kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/child' },
+      { id: 'other', kind: 'editor', contentId: 'sidebar://sidechat' },
+      { id: 'current', kind: 'better-sidechat', contentId: 'sidebar://better-sidechat' },
+      { id: 'old-' + sessionId, kind: 'sidechat', contentId: 'sidebar://sidechat' },
+    ])
+    const { sessionId, column } = mountSidebar(1200, false, {
+      prefs: { tabsEnabled: { sidechat: false } }, restored: { tabsIn, closeIn },
+    })
+    expect(closeIn.mock.calls).toEqual([[sessionId, 'old-' + sessionId]])
+    act(() => { column.mounted.set(undefined) })
+    act(() => { column.mounted.set('next') })
+    expect(tabsIn.mock.calls).toEqual([[sessionId], ['next']])
+    expect(closeIn.mock.calls).toEqual([[sessionId, 'old-' + sessionId], ['next', 'old-next']])
+  })
 })
 
 describe('Sidebar background-activity auto-activation (#162)', () => {

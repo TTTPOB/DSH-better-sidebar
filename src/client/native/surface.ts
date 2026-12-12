@@ -59,6 +59,7 @@ interface NativeController {
    */
   openTabIn?(sessionId: string, kind: string, options?: { params?: unknown; revealIfOpened?: boolean; preferNewPane?: boolean }): void
   openResourceIn?(sessionId: string, address: string, options?: { params?: unknown; revealIfOpened?: boolean; preferNewPane?: boolean }): void
+  tabsIn?(sessionId: string): readonly { id: string; kind: string; contentId: string }[]
   closeIn?(sessionId: string, tabId: string): void
 }
 
@@ -78,6 +79,20 @@ function controllerOf(ctx: Context): NativeController | undefined {
     return ctx.get('sidebarRight') as unknown as NativeController | undefined
   } catch {
     return undefined
+  }
+}
+
+/**
+ * Retire only the former thread page after the Host adopts the Session's layout.
+ * The official side conversation has a resource address, never this page address.
+ * @param ctx - client context.
+ * @param sessionId - newly mounted Session.
+ */
+export function closeLegacySidechatPages(ctx: Context, sessionId: string): void {
+  const right = controllerOf(ctx)
+  if (!right?.tabsIn || !right.closeIn) return
+  for (const tab of right.tabsIn(sessionId)) {
+    if (tab.kind === 'sidechat' && tab.contentId === 'sidebar://sidechat') right.closeIn(sessionId, tab.id)
   }
 }
 

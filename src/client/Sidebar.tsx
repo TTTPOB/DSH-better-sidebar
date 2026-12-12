@@ -48,7 +48,7 @@ import { confirmDiscardDraft, dirtyCount, editorDirtyRevision, subscribeEditorDi
 import { createOpenInApp } from './open-in-app.ts'
 import { useCenterColumn } from './sidebar/use-center-column.ts'
 import { useHostFeeds } from './sidebar/use-host-feeds.ts'
-import { mountedSessions } from './native/surface.ts'
+import { closeLegacySidechatPages, mountedSessions } from './native/surface.ts'
 import type { TabDragPayload } from './TabBar.tsx'
 import { t } from './locales.ts'
 import { useSessionRoot } from './use-session-root.ts'
@@ -216,6 +216,9 @@ export function Sidebar(props: { ctx: Context; store: SidebarStore }) {
     useCallback(() => store.getSnapshot(), [store]),
   )
   useEffect(() => { store.setSession(current) }, [current, store])
+  useEffect(() => {
+    if (current !== undefined) closeLegacySidechatPages(ctx, current)
+  }, [ctx, current])
 
   const state = snapshot.state
   const sessionId = snapshot.sessionId

@@ -77,7 +77,7 @@ const CRASH_STRIP_PATTERNS = [/^dsh-better-sidebar:/, /^\[dsh-better-sidebar\]/]
  * Browser tabs"), and every lane here drives the web profile. Listing it would
  * demand a guide entry the host itself has stopped offering.
  */
-const PLUGIN_TABS = ['files', 'git', 'subagent', 'sidechat'] as const
+const PLUGIN_TABS = ['files', 'git', 'subagent', 'better-sidechat'] as const
 const HOST_OWNED_TABS = ['terminal'] as const
 const NATIVE_TABS: readonly string[] = [...PLUGIN_TABS, ...HOST_OWNED_TABS]
 
@@ -308,21 +308,25 @@ test('plugin mounts into the DSH shell and survives a built-in tab sweep', async
     'a freshly expanded surface shows the guide page',
   ).toBeVisible({ timeout: 30_000 })
 
-  // The start page is the PLUGIN's chain takeover, not the host's shipped
-  // guide: the marker exists only on the plugin's grid, and its column count
-  // follows the measured pane width (two columns from 520px on).
+  // The official fork action needs the Host's keyed guide renderer.
   const startPage = page.locator('[data-dsh-guide-grid]')
-  await expect(startPage, 'the plugin start-page takeover must own the guide body').toBeVisible({ timeout: 30_000 })
-  const startPageGeometry = await startPage.evaluate((element) => ({
-    width: element.clientWidth,
-    columns: element.getAttribute('data-guide-columns'),
-    align: element.getAttribute('data-guide-align'),
-  }))
-  expect(startPageGeometry.columns).toBe(startPageGeometry.width >= 520 ? '2' : '1')
-  expect(startPageGeometry.align).toBe('center')
-  // The host's terminal card keeps its native shell menu under the takeover.
+  const official = page.locator('button[data-sidebar-right-guide-entry="sidechat"]')
+  await expect(page.locator('[data-sidebar-right-guide-entry="better-sidechat"]')).toBeVisible({ timeout: 30_000 })
+  if (await official.count() > 0) {
+    await expect(official).toBeVisible()
+    await expect(startPage).toHaveCount(0)
+  } else {
+    await expect(startPage).toBeVisible({ timeout: 30_000 })
+    const geometry = await startPage.evaluate((element) => ({
+      width: element.clientWidth,
+      columns: element.getAttribute('data-guide-columns'),
+      align: element.getAttribute('data-guide-align'),
+    }))
+    expect(geometry.columns).toBe(geometry.width >= 520 ? '2' : '1')
+    expect(geometry.align).toBe('center')
+  }
   await expect(
-    page.locator('[data-sidebar-right-guide-entry="terminal"] [data-guide-shell-menu]'),
+    page.locator('[data-sidebar-right-guide-entry="terminal"] button[aria-haspopup="menu"]'),
     'the terminal card must expose the host shell menu',
   ).toHaveCount(1, { timeout: 30_000 })
 
@@ -379,7 +383,7 @@ test('plugin mounts into the DSH shell and survives a built-in tab sweep', async
   // once the tab keeps its record (the state-retention fix), so `/Side Chat/`
   // no longer names it.
   if (await page.locator('[data-sidebar-right-guide]').count() === 0) await addTab.click()
-  await page.locator('[data-sidebar-right-guide-entry="sidechat"]').click()
+  await page.locator('[data-sidebar-right-guide-entry="better-sidechat"]').click()
   await expect
     .poll(
       () => page.evaluate(() =>

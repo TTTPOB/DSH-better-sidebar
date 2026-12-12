@@ -14,6 +14,8 @@ React 19, UI primitives and slots come from the Host module table. Tests execute
 
 The public `sidechat` descriptor keeps its stored thread identifiers, preferences and callbacks, but its native page uses `better-sidechat`. The official `sidechat` kind opens a forked Session resource, not a page. While its guide card exists, the shipped guide owns the start page so its keyed entry can fork the selected Session. The catalog subscription restores the enhanced grid after removal. Disabling only the enhanced thread must not remove the official card. The `/side` command remains exclusively with the Host.
 
+After each Session mounts, the plugin uses the public controller’s `tabsIn` and `closeIn` to retire only records with kind `sidechat` and content ID `sidebar://sidechat`. That page address does not identify a thread, so reopening it as an enhanced page could create an unrelated thread. Official resource addresses and other tab kinds stay open. Unmounted sessions wait for their own layout adoption; the plugin never edits the Host’s saved layouts.
+
 ## Alternatives considered
 
 **Verify twice inside the plugin.** This requires private asynchronous methods absent from the published Connection service and repeats issuer and socket lifetime management.

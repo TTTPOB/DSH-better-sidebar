@@ -7,6 +7,7 @@
 ### v0.32.1-fork2
 
 - Official side conversations and enhanced threads can run together. The official card and `/side` fork a Session, while enhanced threads remain separate.
+- Opening a Session after upgrading closes obsolete sidebar thread tabs without removing thread history, official side conversations or other tabs.
 
 Target DSH 0.3.0-rc.1 and React 19. Sidebar routes use the host-verified Peer. Touch phones keep the native UI. Side threads inherit the workspace and execution host; only the Host loads Session Store.
 
