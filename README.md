@@ -1,6 +1,6 @@
 # dsh-better-sidebar
 
-> **Personal fork: 0.32.1-fork2**. HTTP and WebSocket routes require a host-verified owner. Mobile devices (`max-width: 1023px` and `pointer: coarse`) keep the native UI. Refresh after changing device mode.
+> **Personal fork: 0.32.1-fork3**. HTTP and WebSocket routes require a host-verified owner. Mobile devices (`max-width: 1023px` and `pointer: coarse`) keep the native UI. Refresh after changing device mode.
 
 
 <div align="center">
@@ -44,7 +44,7 @@ With the `dsh-context` plugin installed, three places offer a one-click jump int
 Use DSH **0.3.0-rc.1** and a tarball built from this branch. Hard-refresh the browser after installation (Cmd/Ctrl+Shift+R).
 
 ```sh
-dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork2.tgz
+dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork3.tgz
 ```
 
 <details>

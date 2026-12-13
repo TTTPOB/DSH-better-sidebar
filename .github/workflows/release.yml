@@ -64,4 +64,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$RELEASE_TAG" dist/*.tgz dist/SHA256SUMS --verify-tag --title "$RELEASE_TAG" --notes '适配 DSH 0.3.0-rc.1 和 React 19，区分原生分支与侧栏对话，移动端不加载侧栏。 Supports DSH 0.3.0-rc.1 and React 19, keeps native forks separate from sidebar conversations, and disables the sidebar on mobile.'
+          gh release create "$RELEASE_TAG" dist/*.tgz dist/SHA256SUMS --verify-tag --title "$RELEASE_TAG" --notes '任务页自动打开检测在宿主提供会话结构版本时跳过纯投影更新。切换会话时，即使列表同时刷新，已有子代理也不会触发自动打开。
+
+          Tasks auto-open skips projection-only updates when the host reports a session structure version. Switching sessions while the list refreshes no longer treats existing subagents as new.'

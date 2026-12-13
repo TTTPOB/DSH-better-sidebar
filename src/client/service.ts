@@ -1009,8 +1009,8 @@ export function matchUrlTarget(tabs: readonly TabDescriptor[], url: URL): TabDes
 }
 
 /**
- * The plugin version this service instance reports. Keep in lockstep with
- * `package.json`'s version — `tests/service.spec.ts` asserts the pair.
+ * The upstream API version, matching the package version without its
+ * packaging-only `-forkN` suffix.
  */
 export const SIDEBAR_SERVICE_VERSION = '0.32.1'
 

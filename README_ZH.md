@@ -1,6 +1,6 @@
 # dsh-better-sidebar
 
-> **个人 fork：0.32.1-fork2**。HTTP 与 WebSocket 使用宿主验证的所有者身份。移动端（`max-width: 1023px` 且 `pointer: coarse`）保持原生界面，切换设备模式后刷新生效。
+> **个人 fork：0.32.1-fork3**。HTTP 与 WebSocket 使用宿主验证的所有者身份。移动端（`max-width: 1023px` 且 `pointer: coarse`）保持原生界面，切换设备模式后刷新生效。
 
 
 <div align="center">
@@ -44,7 +44,7 @@
 使用 DSH **0.3.0-rc.1** 和该分支构建的 tarball。安装后硬刷新浏览器（Cmd/Ctrl+Shift+R）。
 
 ```sh
-dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork2.tgz
+dsh plugin --profile web add file:./dsh-better-sidebar-0.32.1-fork3.tgz
 ```
 
 <details>

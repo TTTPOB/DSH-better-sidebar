@@ -4,7 +4,7 @@
 >
 > 📝 The Chinese [CHANGELOG](./CHANGELOG.md) is the authoritative, item-by-item record; this file carries the English summaries and has historically lagged behind it. Where the two disagree, the Chinese one is current.
 
-### Unreleased
+### v0.32.1-fork3
 
 - Tasks auto-open skips projection-only updates when the host reports a session structure version. Switching sessions while the list refreshes no longer treats existing subagents as new.
 

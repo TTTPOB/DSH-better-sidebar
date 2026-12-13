@@ -2,7 +2,7 @@
 
 > 本文档收录 dsh-better-sidebar 的完整发布历史（最新版摘要见 [README](README_ZH.md)；同步发布于 [GitHub Releases](https://github.com/omdsh-dev/DSH-better-sidebar/releases)）。
 
-### 未发布
+### v0.32.1-fork3
 
 - 宿主提供会话结构版本时，任务页自动打开检测会跳过纯投影更新。切换会话时，即使列表同时刷新，已有子代理也不会触发自动打开。
 

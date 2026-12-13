@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 基线宿主 | **DSH 0.3.0-rc.1**（0.32.1-fork2） |
+| 基线宿主 | **DSH 0.3.0-rc.1**（0.32.1-fork3） |
 | DSH 依赖 | 所有 DSH peer 与开发依赖精确匹配基线；Session Store 只在宿主端使用 |
 | 配套依赖 | Cordis 4.2、group/include 1.2、Schemastery 3.20、React 19 |
 | 兼容校验 | `package.json` 的 DSH peer；`tests/dsh-baseline.spec.ts` 交叉检查脚本与开发版本，`tests/market-manifest.spec.ts` 检查实际打包结果 |
@@ -16,7 +16,7 @@
 
 | 用户的 DSH | 应安装的插件 |
 | --- | --- |
-| **0.3.0-rc.1** | **0.32.1-fork2** |
+| **0.3.0-rc.1** | **0.32.1-fork3** |
 | 0.2.2-rc.2 | v0.32.1 |
 | 0.2.2-rc.1 | **v0.32.0** |
 | 0.2.1-rc.1 ~ 0.2.1-rc.5 | **v0.28.2** |
