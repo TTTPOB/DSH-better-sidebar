@@ -519,6 +519,8 @@ export interface SidebarSessionHandle {
 
 /** The client session list snapshot the sidebar subscribes to. */
 export interface SidebarSessionList {
+  /** Stable across projection-only updates; not a revision for live values. */
+  readonly structureVersion?: number
   byId: Record<string, SidebarSessionSummary>
   /**
    * Host-computed projection values per session (DSH 0.1.7). The only field

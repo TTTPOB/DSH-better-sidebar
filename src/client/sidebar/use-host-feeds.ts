@@ -307,6 +307,7 @@ export function useHostFeeds(feeds: {
 
   // A session switch (or unmount) voids any armed auto-open recheck.
   useEffect(() => () => {
+    listBaselineRef.current = undefined
     const pending = autoOpenPendingRef.current
     if (pending !== null) window.clearTimeout(pending.timer)
     autoOpenPendingRef.current = null

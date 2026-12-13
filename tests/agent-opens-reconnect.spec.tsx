@@ -108,6 +108,41 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('resets the auto-open baseline on switch and rechecks the live child title', () => {
+  const child = (structureVersion: number, displayTitle: string): SidebarSessionList => ({
+    structureVersion,
+    byId: { c: { id: 'c', parentId: 'b', origin: 'subagent', displayTitle } },
+  })
+  const getSnapshot = vi.fn(() => child(4, 'Side: thread'))
+  const ctx = { get: () => undefined, sessions: { list: { getSnapshot } } } as unknown as Context
+  const getPrefs = vi.fn(() => ({ autoOpenSubagent: false }))
+  const store = { getPrefs } as unknown as SidebarStore
+  function Probe({ sessionId, sessionList }: { sessionId: string; sessionList: SidebarSessionList }): null {
+    useHostFeeds({ ctx, store, sessionId, sessionList })
+    return null
+  }
+  const mounted = renderRoot(createElement(Probe, { sessionId: 'a', sessionList: { structureVersion: 0, byId: {} } }))
+  const show = (sessionList: SidebarSessionList): void => mounted.rerender(createElement(Probe, { sessionId: 'b', sessionList }))
+  try {
+    show(child(1, 'Existing'))
+    vi.runOnlyPendingTimers()
+    expect(getSnapshot).not.toHaveBeenCalled()
+    show({ structureVersion: 2, byId: {} })
+    show(child(3, 'Fallback'))
+    expect(getSnapshot).not.toHaveBeenCalled()
+    vi.runOnlyPendingTimers()
+    expect(getSnapshot).toHaveBeenCalledOnce()
+    expect(getPrefs).not.toHaveBeenCalled()
+    getSnapshot.mockReturnValue(child(6, 'Real child'))
+    show({ structureVersion: 5, byId: {} })
+    show(child(6, 'Real child'))
+    vi.runOnlyPendingTimers()
+    expect(getPrefs).toHaveBeenCalledOnce()
+  } finally {
+    mounted.unmount()
+  }
+})
+
 describe('agent-opens push socket', () => {
   it('connects to the session-scoped endpoint', () => {
     const mounted = mountFeeds()

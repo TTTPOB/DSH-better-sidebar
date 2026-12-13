@@ -47,6 +47,20 @@ describe('subagent detection over the sessions list feed', () => {
     expect(detectNewDirectSubagent(empty, list('p2', ['x']), 'p1')).toBe(false)
   })
 
+  it('skips both membership scans on projection updates, including version zero', () => {
+    const empty = list('p1', [])
+    let reads = 0
+    const snapshot = () => ({
+      structureVersion: 0,
+      get byId() { reads++; return empty.byId },
+    })
+    expect(detectNewDirectSubagent(snapshot(), snapshot(), 'p1')).toBe(false)
+    expect(reads).toBe(0)
+    const child = { ...list('p1', ['c1']), structureVersion: 1 }
+    expect(detectNewDirectSubagent(snapshot(), child, 'p1')).toBe(true)
+    expect(detectNewDirectSubagent(empty, child, 'p1')).toBe(true)
+  })
+
   it('indexes descendants through uninterrupted subagent lineage', () => {
     // p1 → c1 (subagent) → g1 (subagent child of c1).
     const byId: SidebarSessionList['byId'] = {

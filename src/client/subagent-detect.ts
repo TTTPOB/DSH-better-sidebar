@@ -45,6 +45,7 @@ export function detectNewDirectSubagent(
   next: SidebarSessionList,
   sessionId: string,
 ): boolean {
+  if (prev.structureVersion !== undefined && prev.structureVersion === next.structureVersion) return false
   return directSubagentCount(prev.byId, sessionId) === 0
     && directSubagentCount(next.byId, sessionId) > 0
 }
